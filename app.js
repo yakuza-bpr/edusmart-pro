@@ -5,8 +5,8 @@
 
 const app = {
     githubEmail: 'bishnuprasadrijalofficial@gmail.com',
-    supabaseUrl: 'YOUR_SUPABASE_URL',
-    supabaseKey: 'YOUR_SUPABASE_ANON_KEY',
+    supabaseUrl: 'https://bpyzdmhpoktsooueqboq.supabase.co',
+    supabaseKey: 'sb_publishable_AWSI47WqHfKGQJjdJ-dsqQ_ffqyvZ50',
     supabase: null,
 
     profiles: [
