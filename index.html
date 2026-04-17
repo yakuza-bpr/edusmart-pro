@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EduSmart Pro - Global AI Education</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div id="app">
+        <div class="bg-blobs">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+        </div>
+
+        <header>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="logo">EduSmart</div>
+                <div id="sync-indicator" style="width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: none;"></div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <div class="nav-item" style="background: rgba(255,193,7,0.1); color: #ffc107; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; border: 1px solid rgba(255,193,7,0.3);">
+                    <ion-icon name="star"></ion-icon> <span id="star-count">0</span>
+                </div>
+                <div onclick="app.showProfileModal()" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <div id="profile-avatar" style="width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; border: 2px solid var(--primary);">👤</div>
+                    <div style="display: flex; flex-direction: column;">
+                        <span id="profile-name-badge" style="font-size: 0.7rem; font-weight: 800;">Loading...</span>
+                        <span id="current-class" style="font-size: 0.6rem; color: var(--text-muted);">Class ?</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="view-container">
+            <!-- Dashboard, Lessons, or Code Playground will be injected here -->
+        </main>
+
+        <nav>
+            <div class="nav-item active" onclick="app.showView('dashboard')">
+                <ion-icon name="home-outline" class="nav-icon"></ion-icon>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="app.showView('lessons')">
+                <ion-icon name="library-outline" class="nav-icon"></ion-icon>
+                <span>Lessons</span>
+            </div>
+            <div id="code-nav" class="nav-item" onclick="app.showView('code')" style="display: none;">
+                <ion-icon name="code-slash-outline" class="nav-icon"></ion-icon>
+                <span>Code</span>
+            </div>
+            <div class="nav-item" onclick="app.showView('parent')">
+                <ion-icon name="shield-checkmark-outline" class="nav-icon"></ion-icon>
+                <span>Parent</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Parent AI Hub (includes Sync Engine and Github Info) -->
+    <div id="parent-overlay" style="display: none; position: fixed; inset: 0; background: var(--bg-dark); z-index: 2000; padding: 20px; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <h2 class="h1">Parent Command Centre</h2>
+            <ion-icon name="close-circle-outline" style="font-size: 2.5rem; cursor: pointer; color: var(--text-muted);" onclick="app.closeView()"></ion-icon>
+        </div>
+
+        <div class="card" style="border-left: 4px solid var(--accent);">
+            <h4>Connected Account</h4>
+            <p style="font-size: 0.8rem; margin-top: 5px;">${app.githubEmail || 'bishnuprasadrijalofficial@gmail.com'}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 10px;">Auto-Sync AI Engine</h3>
+            <p class="p" style="font-size: 0.8rem;">Finding new textbooks and model questions from Nepal sources...</p>
+            <div id="sync-list" style="margin-bottom: 15px; font-size: 0.7rem; color: var(--text-muted);">
+                <li>rambabukushwaha.com.np</li>
+                <li>educatenepal.com</li>
+                <li>gyanpark.com.np</li>
+                <li>digitalsolutionnepal.com</li>
+            </div>
+            <button class="btn" onclick="app.syncEverything()">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <ion-icon name="sync-outline" id="sync-icon"></ion-icon>
+                    <span>Sync AI Now</span>
+                </div>
+            </button>
+        </div>
+
+        <div id="sync-status" class="card" style="display: none; background: rgba(139, 92, 246, 0.1);">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="ai-pulse" style="width: 24px; height: 24px;"><ion-icon name="sparkles"></ion-icon></div>
+                    <span id="sync-text" style="font-size: 0.8rem; font-weight: 600;">AI is searching Google and local sites...</span>
+                </div>
+                <div style="height: 4px; border-radius: 2px; background: rgba(255,255,255,0.1); overflow: hidden;">
+                    <div id="sync-progress" style="height: 100%; background: var(--primary); width: 0%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Picker -->
+    <div id="profile-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(10px); z-index: 3000; justify-content: center; align-items: center; flex-direction: column;">
+        <h1 style="margin-bottom: 40px; font-weight: 800;">Who is learning today?</h1>
+        <div id="profiles-container" style="display: flex; gap: 30px;"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
